@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/genres/{{genre_id}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{l1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('has _links', () => pm.expect(pm.response.json()._links).to.have.property('tracks'));
+    language: text/javascript
+order: 6000

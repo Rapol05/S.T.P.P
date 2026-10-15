@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/users/{{new_artist_id}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{l1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('composite', () => pm.expect(pm.response.json()).to.have.keys('id','name','role','joined_at','stats','published_playlists','tracks','_links'));
+    language: text/javascript
+order: 1000

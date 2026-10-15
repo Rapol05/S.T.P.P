@@ -1,0 +1,15 @@
+workspace:
+  id: 3aea04d1-5404-40e2-87b9-fe7a0d1bbdcb
+
+localResources:
+  collections:
+    - ../MusicStream API
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../MusicStream API: 58988515-5cd9f8cc-0188-4777-ba4a-be601a3aa5a5
+    ../postman/collections/MusicStream API: 58988515-5cd9f8cc-0188-4777-ba4a-be601a3aa5a5
+  globals:
+    ../postman/globals/workspace.globals.yaml: eee6851d-704b-42a8-82c9-f586b83d232d

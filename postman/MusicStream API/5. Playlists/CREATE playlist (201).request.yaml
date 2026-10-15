@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/playlists"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Postman Mix",
+      "description": "Created by test"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{l1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('playlist_id', pm.response.json().id);
+    language: text/javascript
+order: 1000

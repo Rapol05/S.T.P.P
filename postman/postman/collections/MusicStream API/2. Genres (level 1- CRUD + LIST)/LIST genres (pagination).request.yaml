@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/genres?page=1"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  page: "1"
+auth:
+  type: bearer
+  credentials:
+    token: "{{l1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('paginated', () => pm.expect(pm.response.json()).to.have.property('per_page'));
+    language: text/javascript
+order: 1000

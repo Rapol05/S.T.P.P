@@ -1,0 +1,14 @@
+$kind: collection
+variables:
+  base_url: http://localhost:8000/api
+  admin_token: ""
+  l1_token: ""
+  l2_token: ""
+  a1_token: ""
+  new_artist_id: ""
+  new_artist_email: ""
+  new_artist_token: ""
+  genre_id: ""
+  comment_id: ""
+  playlist_id: ""
+  track_id: ""

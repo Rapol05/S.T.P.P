@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/register"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "New Artist",
+      "email": "new.artist.{{$timestamp}}@example.com",
+      "password": "secret123",
+      "role": "artist"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('new_artist_id', pm.response.json().user.id);pm.collectionVariables.set('new_artist_email', pm.response.json().user.email);
+    language: text/javascript
+order: 5000

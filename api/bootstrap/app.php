@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['role' => \App\Http\Middleware\RoleMiddleware::class]);
+        // API only: never redirect unauthenticated users to a login page, answer 401 JSON instead.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Always answer API calls with JSON (404, 401, 422...)

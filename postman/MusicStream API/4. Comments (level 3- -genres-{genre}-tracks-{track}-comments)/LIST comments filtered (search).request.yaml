@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/genres/{{genre_id}}/tracks/{{track_id}}/comments?search=atmosphere"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{l2_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

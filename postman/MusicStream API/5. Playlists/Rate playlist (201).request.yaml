@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/playlists/{{playlist_id}}/ratings"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "score": 5
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{l2_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 10000

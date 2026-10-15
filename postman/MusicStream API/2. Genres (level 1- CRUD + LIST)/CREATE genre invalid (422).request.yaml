@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/genres"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "description": "no name"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 422', () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 5000

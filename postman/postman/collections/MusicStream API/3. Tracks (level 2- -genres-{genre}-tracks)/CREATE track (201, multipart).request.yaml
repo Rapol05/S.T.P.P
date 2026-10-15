@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/genres/{{genre_id}}/tracks"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Demo Track
+    - type: text
+      key: description
+      value: Uploaded from Postman
+    - type: file
+      key: audio
+      src: samples/demo.wav
+auth:
+  type: bearer
+  credentials:
+    token: "{{new_artist_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('track_id', pm.response.json().id);
+    language: text/javascript
+order: 1000
