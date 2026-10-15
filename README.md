@@ -1,6 +1,6 @@
 # MusicStream API
 
-REST API for the MusicStream platform (KTU, T120B165). Laravel 12 + Sanctum + MySQL 8.
+REST API for the MusicStream platform (KTU, T120B165, lab 1). Laravel 12 + Sanctum + MySQL 8.
 
 ## Run (Docker)
 
@@ -8,10 +8,11 @@ REST API for the MusicStream platform (KTU, T120B165). Laravel 12 + Sanctum + My
 docker compose up --build
 ```
 
-First start downloads Laravel, applies the code from `overlay/`, runs migrations and seeders, and serves
-the API at **http://localhost:8000/api**. Later starts are fast. `api/` contains the full Laravel project (commit it).
+First start downloads Laravel, applies the code from `overlay/`, migrates, seeds and serves the API at
+**http://localhost:8000/api** (health check: http://localhost:8000/up). Every start resets the DB with seed data.
+`api/` is the generated Laravel project (commit it).
 
-## Demo accounts (password for all: `password`)
+## Demo accounts (password: `password`)
 
 | Role | Email |
 |---|---|
@@ -20,38 +21,37 @@ the API at **http://localhost:8000/api**. Later starts are fast. `api/` contains
 | Artist (pending approval) | pending.artist@musicstream.lt |
 | Listener | listener1@musicstream.lt … listener4@... |
 
-## Endpoints (16)
+## Resource hierarchy (one-to-many chain, users are not part of it)
 
-| # | Method | Path | Who | Success |
-|---|---|---|---|---|
-| 1 | POST | /register | public | 201 |
-| 2 | POST | /login | public | 200 |
-| 3 | POST | /logout | any | 200 |
-| 4 | POST | /playlists | any | 201 |
-| 5 | PUT | /playlists/{id} | owner | 200 |
-| 6 | POST | /playlists/{id}/tracks | owner | 201 |
-| 7 | GET | /playlists | any | 200 |
-| 8 | GET | /playlists/{id} | any | 200 |
-| 9 | POST | /playlists/{id}/ratings | any (not owner) | 201 / 200 |
-| 10 | GET | /users/{id} | any | 200 |
-| 11 | POST | /tracks (multipart) | artist | 201 |
-| 12 | GET | /tracks | any | 200 |
-| 13 | PATCH | /users/{id}/approve | admin | 200 |
-| 14 | PATCH | /tracks/{id}/approve | admin | 200 |
-| 15 | DELETE | /users/{id} | admin | 204 |
-| 16 | DELETE | /tracks/{id} | admin | 200 |
+```
+Genre  ->  Track  ->  Comment
+/genres/{genre}/tracks/{track}/comments/{comment}
+```
+Scoping is enforced: a track requested under the wrong genre (or a comment under the wrong track) returns 404.
+Seed data: 6 genres, 12 tracks, 10 comments, plus 6 playlists with ratings.
 
-Errors: 401 no token, 403 wrong role/owner, 404 not found, 409 duplicate track, 422 validation.
-Full contract: [`openapi.yaml`](openapi.yaml) (open in https://editor.swagger.io).
+## Endpoints
 
-## Postman demo
+| Resource | Endpoints |
+|---|---|
+| Auth | POST /register, POST /login, POST /logout |
+| Genres | GET /genres, POST /genres, GET/PUT/DELETE /genres/{genre} |
+| Tracks | GET, POST /genres/{genre}/tracks; GET/PUT/DELETE /genres/{genre}/tracks/{track}; GET /tracks (catalog); PATCH /tracks/{track}/approve |
+| Comments | GET, POST …/tracks/{track}/comments; GET/PUT/DELETE …/comments/{comment} |
+| Playlists | GET, POST /playlists; GET/PUT/DELETE /playlists/{playlist}; POST …/tracks; POST …/ratings |
+| Users | GET /users/{user} (profile – composite resource), PATCH /users/{user}/approve, DELETE /users/{user} |
 
-Import `postman/MusicStream.postman_collection.json` and run the collection (the audio upload uses
-`samples/demo.wav`; in the Postman app re-select the file on the "Upload track" request).
+- **Pagination:** all lists (`?page=`). **Filtering:** genres `?search=`, tracks `?title=&artist_id=`, comments `?search=&user_id=`, playlists `?search=&user_id=`, catalog `?genre_id=&title=`.
+- **Hypermedia:** genres, tracks, comments and playlists contain `_links` (self, parent/children, collection).
+- **Status codes:** 200, 201, 204, 401, 403, 404, 409, 422 – no 500s expected.
+
+Full contract: [`openapi.yaml`](openapi.yaml) (open at https://editor.swagger.io).
+
+## Postman
+
+Import `postman/MusicStream.postman_collection.json` and run the collection (the upload request uses
+`samples/demo.wav`; re-select the file in the Postman app if needed).
 CLI: `newman run postman/MusicStream.postman_collection.json --working-dir .`
-The collection runs the happy path for all 16 methods plus 401/403/404/409/422 and 201/204 cases.
-Re-seed before a second run: `docker compose exec app sh -c "cd api && php artisan migrate:fresh --seed"`.
+Restart the containers before a second run (seed data resets on start).
 
-## Structure
-
-`overlay/` – our code copied over a fresh Laravel install (routes, controllers, models, migrations, seeder).
+`postman/build_collection.py` and `build_openapi.py` regenerate the collection and spec.

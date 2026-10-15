@@ -7,14 +7,29 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        Schema::create('genres', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 60)->unique();
+            $table->text('description')->nullable();
+            $table->timestamps();
+        });
+
         Schema::create('tracks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('genre_id')->constrained()->restrictOnDelete();
             $table->string('title', 150);
-            $table->string('genre', 50);
             $table->text('description')->nullable();
             $table->string('audio_path');
             $table->boolean('is_approved')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('comments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('track_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->text('body');
             $table->timestamps();
         });
 
@@ -50,6 +65,8 @@ return new class extends Migration {
         Schema::dropIfExists('ratings');
         Schema::dropIfExists('playlist_track');
         Schema::dropIfExists('playlists');
+        Schema::dropIfExists('comments');
         Schema::dropIfExists('tracks');
+        Schema::dropIfExists('genres');
     }
 };
