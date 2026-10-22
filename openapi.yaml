@@ -33,11 +33,11 @@ paths:
               schema:
                 type: object
                 properties:
-                  message: &id001
+                  message:
                     type: string
                   user:
                     $ref: '#/components/schemas/User'
-        '422': &id002
+        '422':
           $ref: '#/components/responses/ValidationError'
   /login:
     post:
@@ -51,8 +51,10 @@ paths:
             schema:
               type: object
               properties:
-                email: *id001
-                password: *id001
+                email:
+                  type: string
+                password:
+                  type: string
               required:
               - email
               - password
@@ -68,7 +70,8 @@ paths:
               schema:
                 type: object
                 properties:
-                  token: *id001
+                  token:
+                    type: string
                   user:
                     $ref: '#/components/schemas/User'
         '401':
@@ -83,7 +86,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Message'
-        '422': *id002
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /logout:
     post:
       tags:
@@ -96,7 +100,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Message'
-        '401': &id003
+        '401':
           $ref: '#/components/responses/Unauthenticated'
   /genres:
     get:
@@ -108,8 +112,7 @@ paths:
         in: query
         schema:
           type: string
-      - &id007
-        name: page
+      - name: page
         in: query
         schema:
           type: integer
@@ -136,7 +139,8 @@ paths:
                   next_page_url:
                     type: string
                     nullable: true
-        '401': *id003
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
     post:
       tags:
       - Genres
@@ -148,8 +152,10 @@ paths:
             schema:
               type: object
               properties:
-                name: *id001
-                description: *id001
+                name:
+                  type: string
+                description:
+                  type: string
               required:
               - name
             example:
@@ -162,18 +168,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Genre'
-        '401': *id003
-        '403': &id005
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
           $ref: '#/components/responses/Forbidden'
-        '422': *id002
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /genres/{genre}:
     get:
       tags:
       - Genres
       summary: READ genre
       parameters:
-      - &id004
-        name: genre
+      - name: genre
         in: path
         required: true
         schema:
@@ -185,15 +192,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Genre'
-        '401': *id003
-        '404': &id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
           $ref: '#/components/responses/NotFound'
     put:
       tags:
       - Genres
       summary: UPDATE genre (admin)
       parameters:
-      - *id004
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
       requestBody:
         required: true
         content:
@@ -201,8 +213,10 @@ paths:
             schema:
               type: object
               properties:
-                name: *id001
-                description: *id001
+                name:
+                  type: string
+                description:
+                  type: string
       responses:
         '200':
           description: Updated
@@ -210,23 +224,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Genre'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
     delete:
       tags:
       - Genres
       summary: DELETE genre (admin, must be empty)
       parameters:
-      - *id004
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
       responses:
         '204':
           description: Deleted, no content
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '409': &id011
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
           $ref: '#/components/responses/Conflict'
   /genres/{genre}/tracks:
     get:
@@ -234,7 +259,11 @@ paths:
       - Tracks
       summary: LIST tracks of a genre (paginated, filter title / artist_id)
       parameters:
-      - *id004
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
       - name: title
         in: query
         schema:
@@ -243,7 +272,10 @@ paths:
         in: query
         schema:
           type: integer
-      - *id007
+      - name: page
+        in: query
+        schema:
+          type: integer
       responses:
         '200':
           description: Page of tracks
@@ -267,14 +299,20 @@ paths:
                   next_page_url:
                     type: string
                     nullable: true
-        '401': *id003
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags:
       - Tracks
       summary: CREATE (upload) track in a genre (approved artist)
       parameters:
-      - *id004
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
       requestBody:
         required: true
         content:
@@ -282,8 +320,10 @@ paths:
             schema:
               type: object
               properties:
-                title: *id001
-                description: *id001
+                title:
+                  type: string
+                description:
+                  type: string
                 audio:
                   type: string
                   format: binary
@@ -297,19 +337,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Track'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /genres/{genre}/tracks/{track}:
     get:
       tags:
       - Tracks
       summary: READ track
       parameters:
-      - *id004
-      - &id008
-        name: track
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
         in: path
         required: true
         schema:
@@ -321,15 +368,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Track'
-        '401': *id003
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags:
       - Tracks
       summary: UPDATE track (owner or admin)
       parameters:
-      - *id004
-      - *id008
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
       requestBody:
         required: true
         content:
@@ -337,9 +394,11 @@ paths:
             schema:
               type: object
               properties:
-                title: *id001
-                description: *id001
-                genre_id: &id010
+                title:
+                  type: string
+                description:
+                  type: string
+                genre_id:
                   type: integer
       responses:
         '200':
@@ -348,17 +407,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Track'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
     delete:
       tags:
       - Tracks
       summary: DELETE track (owner or admin)
       parameters:
-      - *id004
-      - *id008
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
       responses:
         '200':
           description: Deleted
@@ -366,17 +437,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Message'
-        '401': *id003
-        '403': *id005
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /genres/{genre}/tracks/{track}/comments:
     get:
       tags:
       - Comments
       summary: LIST comments of a track (paginated, filter search / user_id)
       parameters:
-      - *id004
-      - *id008
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
       - name: search
         in: query
         schema:
@@ -385,7 +467,10 @@ paths:
         in: query
         schema:
           type: integer
-      - *id007
+      - name: page
+        in: query
+        schema:
+          type: integer
       responses:
         '200':
           description: Page of comments
@@ -409,15 +494,25 @@ paths:
                   next_page_url:
                     type: string
                     nullable: true
-        '401': *id003
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags:
       - Comments
       summary: CREATE comment
       parameters:
-      - *id004
-      - *id008
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
       requestBody:
         required: true
         content:
@@ -425,7 +520,8 @@ paths:
             schema:
               type: object
               properties:
-                body: *id001
+                body:
+                  type: string
               required:
               - body
             example:
@@ -437,19 +533,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-        '401': *id003
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /genres/{genre}/tracks/{track}/comments/{comment}:
     get:
       tags:
       - Comments
       summary: READ comment
       parameters:
-      - *id004
-      - *id008
-      - &id009
-        name: comment
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: comment
         in: path
         required: true
         schema:
@@ -461,16 +567,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-        '401': *id003
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags:
       - Comments
       summary: UPDATE comment (author)
       parameters:
-      - *id004
-      - *id008
-      - *id009
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: comment
+        in: path
+        required: true
+        schema:
+          type: integer
       requestBody:
         required: true
         content:
@@ -478,7 +598,8 @@ paths:
             schema:
               type: object
               properties:
-                body: *id001
+                body:
+                  type: string
               required:
               - body
       responses:
@@ -488,24 +609,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
     delete:
       tags:
       - Comments
       summary: DELETE comment (author or admin)
       parameters:
-      - *id004
-      - *id008
-      - *id009
+      - name: genre
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: comment
+        in: path
+        required: true
+        schema:
+          type: integer
       responses:
         '204':
           description: Deleted, no content
-        '401': *id003
-        '403': *id005
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /tracks:
     get:
       tags:
@@ -520,7 +660,10 @@ paths:
         in: query
         schema:
           type: string
-      - *id007
+      - name: page
+        in: query
+        schema:
+          type: integer
       responses:
         '200':
           description: Page of tracks
@@ -544,14 +687,19 @@ paths:
                   next_page_url:
                     type: string
                     nullable: true
-        '401': *id003
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
   /tracks/{track}/approve:
     patch:
       tags:
       - Admin
       summary: Approve track (admin)
       parameters:
-      - *id008
+      - name: track
+        in: path
+        required: true
+        schema:
+          type: integer
       responses:
         '200':
           description: Approved
@@ -559,9 +707,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Track'
-        '401': *id003
-        '403': *id005
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /playlists:
     get:
       tags:
@@ -576,7 +727,10 @@ paths:
         in: query
         schema:
           type: integer
-      - *id007
+      - name: page
+        in: query
+        schema:
+          type: integer
       responses:
         '200':
           description: Page of playlists
@@ -600,7 +754,8 @@ paths:
                   next_page_url:
                     type: string
                     nullable: true
-        '401': *id003
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
     post:
       tags:
       - Playlists
@@ -612,8 +767,10 @@ paths:
             schema:
               type: object
               properties:
-                title: *id001
-                description: *id001
+                title:
+                  type: string
+                description:
+                  type: string
               required:
               - title
             example:
@@ -626,8 +783,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Playlist'
-        '401': *id003
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /playlists/{playlist}:
     get:
       tags:
@@ -646,9 +805,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Playlist'
-        '401': *id003
-        '403': *id005
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags:
       - Playlists
@@ -666,8 +828,10 @@ paths:
             schema:
               type: object
               properties:
-                title: *id001
-                description: *id001
+                title:
+                  type: string
+                description:
+                  type: string
                 is_published:
                   type: boolean
       responses:
@@ -677,10 +841,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Playlist'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
     delete:
       tags:
       - Playlists
@@ -694,9 +862,12 @@ paths:
       responses:
         '204':
           description: Deleted, no content
-        '401': *id003
-        '403': *id005
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /playlists/{playlist}/tracks:
     post:
       tags:
@@ -715,7 +886,8 @@ paths:
             schema:
               type: object
               properties:
-                track_id: *id010
+                track_id:
+                  type: integer
               required:
               - track_id
             example:
@@ -727,11 +899,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Playlist'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '409': *id011
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /playlists/{playlist}/ratings:
     post:
       tags:
@@ -771,10 +948,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Rating'
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /users/{user}:
     get:
       tags:
@@ -793,8 +974,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserProfile'
-        '401': *id003
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags:
       - Admin
@@ -808,10 +991,14 @@ paths:
       responses:
         '204':
           description: Deleted, no content
-        '401': *id003
-        '403': *id005
-        '404': *id006
-        '422': *id002
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /users/{user}/approve:
     patch:
       tags:
@@ -830,9 +1017,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '401': *id003
-        '403': *id005
-        '404': *id006
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     bearerAuth:
@@ -870,22 +1060,27 @@ components:
           schema:
             type: object
             properties:
-              message: *id001
+              message:
+                type: string
               errors:
                 type: object
                 additionalProperties:
                   type: array
-                  items: *id001
+                  items:
+                    type: string
   schemas:
     Message:
       type: object
       properties:
-        message: *id001
+        message:
+          type: string
     RegisterRequest:
       type: object
       properties:
-        name: *id001
-        email: *id001
+        name:
+          type: string
+        email:
+          type: string
         password:
           type: string
           minLength: 8
@@ -902,18 +1097,25 @@ components:
     User:
       type: object
       properties:
-        id: *id010
-        name: *id001
-        email: *id001
-        role: *id001
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
         is_approved:
           type: boolean
     UserProfile:
       type: object
       properties:
-        id: *id010
-        name: *id001
-        role: *id001
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
         stats:
           type: object
         published_playlists:
@@ -924,7 +1126,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Track'
-        _links: &id012
+        _links:
           type: object
           additionalProperties:
             type: string
@@ -933,50 +1135,95 @@ components:
     Genre:
       type: object
       properties:
-        id: *id010
-        name: *id001
-        description: *id001
-        tracks_count: *id010
-        _links: *id012
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        tracks_count:
+          type: integer
+        _links:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri
+          description: Hypermedia links
     Track:
       type: object
       properties:
-        id: *id010
-        genre_id: *id010
-        user_id: *id010
-        title: *id001
-        description: *id001
+        id:
+          type: integer
+        genre_id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
         is_approved:
           type: boolean
-        audio_url: *id001
-        comments_count: *id010
-        _links: *id012
+        audio_url:
+          type: string
+        comments_count:
+          type: integer
+        _links:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri
+          description: Hypermedia links
     Comment:
       type: object
       properties:
-        id: *id010
-        track_id: *id010
-        user_id: *id010
-        body: *id001
-        created_at: *id001
-        _links: *id012
+        id:
+          type: integer
+        track_id:
+          type: integer
+        user_id:
+          type: integer
+        body:
+          type: string
+        created_at:
+          type: string
+        _links:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri
+          description: Hypermedia links
     Playlist:
       type: object
       properties:
-        id: *id010
-        user_id: *id010
-        title: *id001
-        description: *id001
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
         is_published:
           type: boolean
-        tracks_count: *id010
+        tracks_count:
+          type: integer
         ratings_avg_score:
           type: number
-        _links: *id012
+        _links:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri
+          description: Hypermedia links
     Rating:
       type: object
       properties:
-        id: *id010
-        playlist_id: *id010
-        user_id: *id010
-        score: *id010
+        id:
+          type: integer
+        playlist_id:
+          type: integer
+        user_id:
+          type: integer
+        score:
+          type: integer
