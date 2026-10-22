@@ -1,7 +1,5 @@
 # MusicStream API
 
-REST API for the MusicStream platform (KTU, T120B165, lab 1). Laravel 12 + Sanctum + MySQL 8.
-
 ## Run (Docker)
 
 ```bash
