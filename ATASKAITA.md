@@ -305,5 +305,3 @@ Sukurtas Postman užklausų rinkinys (`postman/MusicStream.postman_collection.js
 7. **Žinomi apribojimai ir tobulinimo kryptys.** Naudojamas simetrinis HS256 pasirašymas (kai žetonus tikrintų kitos paslaugos, tiktų RS256), anuliuotų žetonų lentelė nevalo savęs, nėra dviejų veiksnių autentifikacijos, garso failai tik saugomi (nėra srautinio grojimo), o projektas turi būti patalpintas debesyje su HTTPS. Šie darbai yra natūralus tolesnio vystymo planas.
 
 8. **Dirbant paaiškėjo praktinių pamokų.** Pavyzdžiui, kūrimo serveris skaitė `.env`, o ne Docker kintamuosius, o API turi atsakyti JSON ir nukreipimų į prisijungimo puslapį nenaudoti. Tokios klaidos parodė, kad aplinkos nustatymus ir klaidų atsakymus verta testuoti nuo pat pradžių.
-
-_[Papildyti po patalpinimo: kur ir kaip projektas patalpintas, prieigos nuorodos.]_
